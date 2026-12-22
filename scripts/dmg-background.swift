@@ -11,37 +11,66 @@ for scale in [1, 2] {
     bitmap.size = image.size
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
-    NSColor(calibratedWhite: 0.98, alpha: 1).setFill()
-    NSRect(origin: .zero, size: image.size).fill()
+    let canvas = NSRect(origin: .zero, size: image.size)
+    let ink = NSColor(srgbRed: 0.88, green: 1, blue: 0.94, alpha: 1)
+    NSGradient(
+        starting: NSColor(srgbRed: 0.025, green: 0.19, blue: 0.15, alpha: 1),
+        ending: NSColor(srgbRed: 0.06, green: 0.39, blue: 0.28, alpha: 1)
+    )!.draw(in: canvas, angle: 90)
 
-    func text(_ value: String, top: CGFloat, size: CGFloat, weight: NSFont.Weight) {
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        (value as NSString).draw(
-            in: NSRect(x: 24, y: image.size.height - top - 40, width: 632, height: 40),
-            withAttributes: [
-                .font: NSFont.systemFont(ofSize: size, weight: weight),
-                .foregroundColor: NSColor(calibratedWhite: 0.12, alpha: 1),
-                .paragraphStyle: paragraph,
-            ]
-        )
+    func line(_ x: CGFloat, _ y: CGFloat, _ endX: CGFloat, _ endY: CGFloat, width: CGFloat = 1) {
+        let path = NSBezierPath()
+        path.move(to: NSPoint(x: x, y: y))
+        path.line(to: NSPoint(x: endX, y: endY))
+        path.lineWidth = width
+        path.stroke()
     }
 
-    text("1. Drag WesomeCloud to Applications", top: 40, size: 28, weight: .bold)
-    text("Don’t open WesomeCloud from this window.", top: 84, size: 18, weight: .regular)
-    text("2. Open WesomeCloud from Applications", top: 343, size: 23, weight: .semibold)
+    for offset in stride(from: 0, through: 680, by: 16) {
+        ink.withAlphaComponent(offset % 80 == 0 ? 0.19 : 0.07).setStroke()
+        let x = CGFloat(offset) + 0.5
+        line(x, 0, x, canvas.height)
+        if x < canvas.height { line(0, x, canvas.width, x) }
+    }
 
-    NSColor(calibratedRed: 0.07, green: 0.35, blue: 0.22, alpha: 1).setStroke()
-    let arrow = NSBezierPath()
-    arrow.lineWidth = 10
-    arrow.lineCapStyle = .round
-    arrow.lineJoinStyle = .round
-    arrow.move(to: NSPoint(x: 277, y: 213))
-    arrow.line(to: NSPoint(x: 403, y: 213))
-    arrow.move(to: NSPoint(x: 371, y: 245))
-    arrow.line(to: NSPoint(x: 403, y: 213))
-    arrow.line(to: NSPoint(x: 371, y: 181))
-    arrow.stroke()
+    ink.set()
+    for inset: CGFloat in [12.5, 17.5] {
+        NSBezierPath(rect: canvas.insetBy(dx: inset, dy: inset)).stroke()
+    }
+
+    // Finder draws the icons and their dark labels over these guides.
+    for x: CGFloat in [180, 500] {
+        NSBezierPath(ovalIn: NSRect(x: x - 71, y: 142, width: 142, height: 142)).stroke()
+        line(x, 298, x, 323)
+        line(x, 102, x, 84)
+        ink.withAlphaComponent(0.82).setFill()
+        NSBezierPath(roundedRect: NSRect(x: x - 71, y: 117, width: 142, height: 22),
+                     xRadius: 5, yRadius: 5).fill()
+    }
+    line(69, 213, 92, 213)
+    line(588, 213, 611, 213)
+
+    func label(_ text: String, x: CGFloat? = nil, y: CGFloat, font: NSFont, spacing: CGFloat = 0) {
+        let title = NSAttributedString(string: text, attributes: [
+            .font: font, .foregroundColor: ink, .kern: spacing,
+        ])
+        title.draw(at: NSPoint(x: x ?? canvas.midX - title.size().width / 2, y: y))
+    }
+
+    label("WesomeCloud", x: 36, y: 356, font: .systemFont(ofSize: 24, weight: .bold))
+    label("MACOS INSTALLER", x: 37, y: 340, font: .monospacedSystemFont(ofSize: 10, weight: .medium), spacing: 2)
+    label("DRAG TO INSTALL", y: 225, font: .monospacedSystemFont(ofSize: 13, weight: .semibold), spacing: 1.2)
+    ink.setFill()
+    NSBezierPath(ovalIn: NSRect(x: 267, y: 209, width: 8, height: 8)).fill()
+    line(271, 213, 398, 213, width: 3)
+    let tip = NSBezierPath()
+    tip.move(to: NSPoint(x: 393, y: 220))
+    tip.line(to: NSPoint(x: 413, y: 213))
+    tip.line(to: NSPoint(x: 393, y: 206))
+    tip.fill()
+
+    line(17.5, 71.5, 662.5, 71.5)
+    label("Open WesomeCloud from Applications", y: 34, font: .systemFont(ofSize: 18, weight: .semibold))
     NSGraphicsContext.restoreGraphicsState()
     image.addRepresentation(bitmap)
 }
