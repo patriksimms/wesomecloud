@@ -14,11 +14,11 @@ for scale in [1, 2] {
     NSColor(calibratedWhite: 0.98, alpha: 1).setFill()
     NSRect(origin: .zero, size: image.size).fill()
 
-    func text(_ value: String, y: CGFloat, size: CGFloat, weight: NSFont.Weight) {
+    func text(_ value: String, top: CGFloat, size: CGFloat, weight: NSFont.Weight) {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         (value as NSString).draw(
-            in: NSRect(x: 24, y: y, width: 632, height: 75),
+            in: NSRect(x: 24, y: image.size.height - top - 40, width: 632, height: 40),
             withAttributes: [
                 .font: NSFont.systemFont(ofSize: size, weight: weight),
                 .foregroundColor: NSColor(calibratedWhite: 0.12, alpha: 1),
@@ -27,19 +27,20 @@ for scale in [1, 2] {
         )
     }
 
-    text("Drag WesomeCloud into\nApplications to install", y: 300, size: 27, weight: .semibold)
-    text("Then open WesomeCloud from Applications", y: 0, size: 17, weight: .regular)
+    text("1. Drag WesomeCloud to Applications", top: 40, size: 28, weight: .bold)
+    text("Don’t open WesomeCloud from this window.", top: 84, size: 18, weight: .regular)
+    text("2. Open WesomeCloud from Applications", top: 343, size: 23, weight: .semibold)
 
     NSColor(calibratedRed: 0.07, green: 0.35, blue: 0.22, alpha: 1).setStroke()
     let arrow = NSBezierPath()
-    arrow.lineWidth = 7
+    arrow.lineWidth = 10
     arrow.lineCapStyle = .round
     arrow.lineJoinStyle = .round
-    arrow.move(to: NSPoint(x: 307, y: 213))
-    arrow.line(to: NSPoint(x: 373, y: 213))
-    arrow.move(to: NSPoint(x: 352, y: 234))
-    arrow.line(to: NSPoint(x: 373, y: 213))
-    arrow.line(to: NSPoint(x: 352, y: 192))
+    arrow.move(to: NSPoint(x: 277, y: 213))
+    arrow.line(to: NSPoint(x: 403, y: 213))
+    arrow.move(to: NSPoint(x: 371, y: 245))
+    arrow.line(to: NSPoint(x: 403, y: 213))
+    arrow.line(to: NSPoint(x: 371, y: 181))
     arrow.stroke()
     NSGraphicsContext.restoreGraphicsState()
     image.addRepresentation(bitmap)
